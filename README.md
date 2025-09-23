@@ -184,7 +184,3 @@ src/
 - [RainbowKit](https://rainbowkit.com/) - Web3钱包连接
 - [shadcn/ui](https://ui.shadcn.com/) - UI组件库
 - [OpenAI](https://openai.com/) - AI能力支持
-
----
-
-**⭐ 如果这个项目对你有帮助，请给个Star支持一下！**
