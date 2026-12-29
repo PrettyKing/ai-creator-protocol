@@ -1,6 +1,6 @@
 import { http } from "viem";
 import { Account, privateKeyToAccount, Address } from "viem/accounts";
-import { StoryClient, StoryConfig } from "@story-protocol/core-sdk";
+import { StoryClient } from "@story-protocol/core-sdk";
 
 // Story Protocol 配置
 const STORY_PROTOCOL_CONFIG = {
@@ -41,7 +41,7 @@ export function createStoryClient(privateKey?: string): StoryClient | null {
       clientConfig.account = account;
     }
 
-    return StoryClient.newClient(clientConfig as StoryConfig);
+    return StoryClient.newClient(clientConfig);
   } catch (error) {
     console.warn('Story Protocol client initialization failed:', error);
     return null;

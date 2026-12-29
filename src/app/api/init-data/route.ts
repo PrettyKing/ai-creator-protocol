@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
       assets: 0,
       licenses: 0,
       earnings: 0,
-      errors: []
+      errors: new Array<string>()
     }
 
     for (const address of testAddresses) {
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
         const assetCount = Math.floor(Math.random() * 4) + 2
 
         for (let i = 0; i < assetCount; i++) {
-          const assetTypes = ['image', 'video', 'audio', 'text', 'code']
+          const assetTypes = ['image', 'video', 'audio', 'text', 'code'] as const
           const assetType = assetTypes[Math.floor(Math.random() * assetTypes.length)]
 
           const titles = {

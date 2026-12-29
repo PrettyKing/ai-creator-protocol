@@ -2,7 +2,11 @@ import { createClient } from '@/lib/supabase/client'
 import { Database } from '@/types/database'
 import { LicenseTerms, SocialMetrics } from '@/types'
 
-const supabase = createClient()
+// Defer configuration checks until a database operation actually runs.
+let client: ReturnType<typeof createClient> | undefined
+function getSupabase() {
+  return client ??= createClient()
+}
 
 // 获取或创建用户
 async function getOrCreateUser(walletAddress: string) {
@@ -19,7 +23,7 @@ async function getOrCreateUser(walletAddress: string) {
     }
 
     // 首先查找用户
-    const { data: existingUser, error: findError } = await supabase
+    const { data: existingUser, error: findError } = await getSupabase()
       .from('users')
       .select('*')
       .eq('wallet_address', walletAddress)
@@ -30,7 +34,7 @@ async function getOrCreateUser(walletAddress: string) {
     }
 
     // 如果用户不存在，创建新用户
-    const { data: newUser, error: createError } = await (supabase as any)
+    const { data: newUser, error: createError } = await (getSupabase() as any)
       .from('users')
       .insert({
         wallet_address: walletAddress,
@@ -109,7 +113,7 @@ export class DatabaseService {
         updated_at: new Date().toISOString()
       }
 
-      const { data: ipAsset, error } = await (supabase as any)
+      const { data: ipAsset, error } = await (getSupabase() as any)
         .from('ip_assets')
         .insert(insertData)
         .select('*')
@@ -137,7 +141,7 @@ export class DatabaseService {
         updated_at: new Date().toISOString()
       }
 
-      const { data: ipAsset, error } = await (supabase as any)
+      const { data: ipAsset, error } = await (getSupabase() as any)
         .from('ip_assets')
         .update(updateData)
         .eq('id', id)
@@ -161,7 +165,7 @@ export class DatabaseService {
     }
 
     try {
-      const { data: assets, error } = await supabase
+      const { data: assets, error } = await getSupabase()
         .from('ip_assets')
         .select(`
           *,
@@ -201,7 +205,7 @@ export class DatabaseService {
         created_at: new Date().toISOString()
       }
 
-      const { data: terms, error } = await (supabase as any)
+      const { data: terms, error } = await (getSupabase() as any)
         .from('license_terms')
         .insert(insertData)
         .select('*')
@@ -249,7 +253,7 @@ export class DatabaseService {
         created_at: new Date().toISOString()
       }
 
-      const { data: transaction, error } = await (supabase as any)
+      const { data: transaction, error } = await (getSupabase() as any)
         .from('transactions')
         .insert(insertData)
         .select('*')
@@ -292,7 +296,7 @@ export class DatabaseService {
         created_at: new Date().toISOString()
       }
 
-      const { data: earnings, error } = await (supabase as any)
+      const { data: earnings, error } = await (getSupabase() as any)
         .from('earnings')
         .insert(insertData)
         .select('*')
@@ -324,7 +328,7 @@ export class DatabaseService {
     }
 
     try {
-      const { data: assetsCount, error: assetsError } = await supabase
+      const { data: assetsCount, error: assetsError } = await getSupabase()
         .from('ip_assets')
         .select('status')
         .eq('creator_address', creatorAddress)
@@ -332,7 +336,7 @@ export class DatabaseService {
       if (assetsError) throw assetsError
 
       const { user } = await getOrCreateUser(creatorAddress)
-      const { data: earnings, error: earningsError } = await supabase
+      const { data: earnings, error: earningsError } = await getSupabase()
         .from('earnings')
         .select('amount, token_symbol')
         .eq('user_id', user?.id || '')
@@ -376,7 +380,7 @@ export class DatabaseService {
     }
 
     try {
-      const { data: assets, error } = await supabase
+      const { data: assets, error } = await getSupabase()
         .from('ip_assets')
         .select(`
           *,
@@ -403,7 +407,7 @@ export class DatabaseService {
     }
 
     try {
-      const { data: assets, error } = await supabase
+      const { data: assets, error } = await getSupabase()
         .from('ip_assets')
         .select(`
           *,

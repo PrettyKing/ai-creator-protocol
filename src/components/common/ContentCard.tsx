@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button'
 
 interface ContentItem {
-  id: number
+  id: string | number
   title: string
   creator: string
   type: string

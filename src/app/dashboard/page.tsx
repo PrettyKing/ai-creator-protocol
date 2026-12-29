@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useAccount } from 'wagmi'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -45,7 +45,7 @@ export default function DashboardPage() {
   const [successMessage, setSuccessMessage] = useState('')
 
   // 从API加载真实数据
-  const loadRealData = async () => {
+  const loadRealData = useCallback(async () => {
     if (!address) return
 
     setIsLoadingData(true)
@@ -84,7 +84,7 @@ export default function DashboardPage() {
     } finally {
       setIsLoadingData(false)
     }
-  }
+  }, [address])
 
   // 创建测试数据
   const createTestData = async () => {
@@ -119,10 +119,8 @@ export default function DashboardPage() {
 
   // 当钱包地址变化时加载数据
   useEffect(() => {
-    if (address) {
-      loadRealData()
-    }
-  }, [address])
+    loadRealData()
+  }, [loadRealData])
 
   // 原有的模拟数据计算（作为备用）
   useEffect(() => {
@@ -143,7 +141,7 @@ export default function DashboardPage() {
         processingAssets
       })
     }
-  }, [dbAssets])
+  }, [dbAssets, realAssets.length])
 
   const loading = userLoading || assetsLoading
 
